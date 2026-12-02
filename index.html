@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>句動詞（Phrasal Verbs）イメージ図鑑</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans JP"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fefce8',
+              100: '#fef9c3',
+              200: '#fef08a',
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            },
+            ink: {
+              DEFAULT: '#111111',
+              pure: '#000000',
+              muted: '#404040',
+            },
+          },
+          boxShadow: {
+            'hard-sm': '2px 2px 0px #111111',
+            'hard': '4px 4px 0px #111111',
+            'hard-lg': '6px 6px 0px #111111',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-feature-settings: "palt";
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white text-ink antialiased selection:bg-brand-400 selection:text-ink-pure">
+  <!-- トースト通知 -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 border-b-2 border-ink bg-white/95 backdrop-blur-xs">
+    <div class="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-ink bg-brand-400 text-ink shadow-hard-sm">
+              <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25" />
+              </svg>
+            </span>
+            <h1 class="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+              句動詞（Phrasal Verbs）イメージ図鑑
+            </h1>
+            <span class="rounded-full border border-ink bg-brand-200 px-2.5 py-0.5 text-xs font-bold text-ink">
+              日常英会話・コアイメージ
+            </span>
+          </div>
+          <p class="mt-1 text-sm text-ink-muted">
+            前置詞・副詞のコアイメージを整理しながら、日常会話で頻出する句動詞を体系的に学べます。
+          </p>
+        </div>
+
+        <!-- 学習進捗＆クイズ切替 -->
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="rounded-xl border-2 border-ink bg-brand-50 px-3.5 py-2 text-xs font-bold text-ink shadow-hard-sm">
+            習得済み: <span id="mastered-count" class="text-sm font-extrabold">0</span> / <span id="total-pv-count">0</span>
+          </div>
+          <button
+            type="button"
+            id="mode-study-btn"
+            class="rounded-xl border-2 border-ink bg-brand-400 px-4 py-2 text-xs font-bold text-ink shadow-hard-sm transition hover:bg-brand-500 sm:text-sm"
+          >
+            図鑑・一覧モード
+          </button>
+          <button
+            type="button"
+            id="mode-quiz-btn"
+            class="rounded-xl border-2 border-ink bg-white px-4 py-2 text-xs font-bold text-ink shadow-hard-sm transition hover:bg-brand-50 sm:text-sm"
+          >
+            イメージ穴埋めクイズ
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="mx-auto max-w-6xl px-4 py-7 sm:px-6 lg:px-8 space-y-8">
+    <!-- 図鑑・一覧モード -->
+    <div id="study-view" class="space-y-8">
+      <!-- ステップ1: コアイメージ図鑑（前置詞・副詞カード） -->
+      <section aria-labelledby="core-heading">
+        <div class="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span class="inline-block rounded-md border border-ink bg-brand-400 px-2 py-0.5 text-xs font-extrabold text-ink">
+              STEP 1 · CORE IMAGE
+            </span>
+            <h2 id="core-heading" class="mt-1.5 text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+              前置詞・副詞のコアイメージ図鑑
+            </h2>
+          </div>
+          <p class="text-xs text-ink-muted">
+            カードをクリックすると、そのイメージを持つ句動詞にすぐ絞り込めます。
+          </p>
+        </div>
+
+        <div id="core-image-grid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <!-- JSで描画 -->
+        </div>
+      </section>
+
+      <!-- ステップ2: 頻出句動詞 体系一覧 -->
+      <section aria-labelledby="pv-list-heading">
+        <div class="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <span class="inline-block rounded-md border border-ink bg-ink px-2 py-0.5 text-xs font-extrabold text-brand-300">
+              STEP 2 · PHRASAL VERBS
+            </span>
+            <h2 id="pv-list-heading" class="mt-1.5 text-lg font-extrabold tracking-tight text-ink sm:text-xl">
+              日常会話の頻出句動詞リスト
+            </h2>
+          </div>
+
+          <!-- 検索＆フィルター -->
+          <div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+            <div class="relative w-full sm:w-64">
+              <input
+                type="search"
+                id="pv-search-input"
+                placeholder="句動詞・意味・例文で検索..."
+                aria-label="句動詞を検索"
+                class="w-full rounded-xl border-2 border-ink bg-white px-3.5 py-2 text-sm font-medium text-ink placeholder-neutral-400 shadow-hard-sm focus:bg-brand-50/40 focus:outline-none focus:ring-2 focus:ring-brand-400"
+              />
+            </div>
+            <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 text-xs font-bold text-ink shadow-hard-sm hover:bg-brand-50">
+              <input type="checkbox" id="hide-mastered-checkbox" class="h-4 w-4 accent-amber-400" />
+              <span>習得済みを隠す</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 選択中のコアイメージバナー -->
+        <div id="active-filter-bar" class="mb-4 hidden flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-ink bg-brand-100 px-4 py-2.5 text-sm">
+          <div class="font-bold text-ink">
+            絞り込み中: <span id="active-particle-label" class="rounded border border-ink bg-brand-400 px-2 py-0.5 font-mono"></span>
+            <span id="active-particle-summary" class="ml-1 text-xs font-semibold text-ink-muted"></span>
+          </div>
+          <button
+            type="button"
+            id="clear-particle-btn"
+            class="rounded-lg border border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink hover:bg-brand-50"
+          >
+            すべて表示に戻す
+          </button>
+        </div>
+
+        <!-- 句動詞カードグリッド -->
+        <div id="pv-grid" class="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <!-- JSで描画 -->
+        </div>
+
+        <!-- 該当なし表示 -->
+        <div id="pv-empty-state" class="hidden rounded-2xl border-2 border-dashed border-ink bg-neutral-50 p-10 text-center">
+          <p class="text-base font-bold text-ink">条件に合う句動詞が見つかりませんでした</p>
+          <p class="mt-1 text-sm text-ink-muted">検索語を変えるか、「すべて表示に戻す」を押してみてください。</p>
+          <button
+            type="button"
+            id="pv-empty-reset-btn"
+            class="mt-4 rounded-xl border-2 border-ink bg-brand-400 px-4 py-2 text-sm font-bold text-ink shadow-hard-sm hover:bg-brand-500"
+          >
+            フィルターをリセット
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- イメージ穴埋めクイズモード -->
+    <section id="quiz-view" class="hidden" aria-labelledby="quiz-heading">
+      <div class="mx-auto max-w-3xl rounded-2xl border-2 border-ink bg-white p-6 shadow-hard-lg sm:p-8">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink pb-4">
+          <div>
+            <span class="inline-block rounded-md border border-ink bg-brand-400 px-2.5 py-0.5 text-xs font-extrabold text-ink">
+              PRACTICE QUIZ
+            </span>
+            <h2 id="quiz-heading" class="mt-1.5 text-xl font-extrabold text-ink">
+              コアイメージで選ぶ 句動詞クイズ
+            </h2>
+          </div>
+          <div class="text-right text-sm font-bold text-ink">
+            問題 <span id="quiz-index">1</span> / <span id="quiz-total">5</span> · スコア: <span id="quiz-score">0</span>
+          </div>
+        </div>
+
+        <div id="quiz-body" class="mt-6 space-y-5">
+          <!-- JSで描画 -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-12 border-t-2 border-ink bg-white">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-5 text-xs text-ink-muted sm:flex-row sm:px-6 lg:px-8">
+      <p class="font-bold text-ink">句動詞（Phrasal Verbs）イメージ図鑑</p>
+      <p>前置詞・副詞の「動きと空間イメージ」をつかむと、丸暗記なしで意味が推測しやすくなります。</p>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * 学習データ定義（コアイメージ図解＋日常会話の頻出句動詞）
+     * =========================================================================
+     */
+    const CORE_PARTICLES = [
+      {
+        particle: 'UP',
+        coreMeaning: '上方への移動・完成・出現',
+        nuance: '下から上へ上がる動きから転じて、「最後までやり切る（完成）」「視界に現れる（出現）」「気分や数値が上がる」を表します。',
+        svg: `
+          <svg viewBox="0 0 120 64" class="h-14 w-28" aria-hidden="true">
+            <line x1="18" y1="54" x2="102" y2="54" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="60" y1="50" x2="60" y2="14" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+            <polyline points="47,26 60,12 73,26" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="60" cy="10" r="5" fill="#facc15" stroke="#111111" stroke-width="2"/>
+          </svg>
+        `,
+      },
+      {
+        particle: 'OUT',
+        coreMeaning: '外へ出る・完全に・はっきり',
+        nuance: '中から外へ飛び出すイメージから、「外に出る」「最後まで出し切る（尽きる・解決する）」「隠れていたものが表に出る」を表します。',
+        svg: `
+          <svg viewBox="0 0 120 64" class="h-14 w-28" aria-hidden="true">
+            <rect x="16" y="14" width="38" height="36" rx="6" fill="#fef08a" stroke="#111111" stroke-width="2.5"/>
+            <line x1="42" y1="32" x2="98" y2="32" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+            <polyline points="85,20 100,32 85,44" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `,
+      },
+      {
+        particle: 'OFF',
+        coreMeaning: '離れる・遮断・スタート',
+        nuance: '接触していたものが「プツッと離れる」イメージです。電源を切る、出発する、予定をキャンセルする（先へ離す）などにつながります。',
+        svg: `
+          <svg viewBox="0 0 120 64" class="h-14 w-28" aria-hidden="true">
+            <circle cx="34" cy="34" r="12" fill="#facc15" stroke="#111111" stroke-width="2.5"/>
+            <line x1="54" y1="34" x2="96" y2="18" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+            <polyline points="83,15 98,17 90,30" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `,
+      },
+      {
+        particle: 'DOWN',
+        coreMeaning: '下方へ・落ち着く・記録する',
+        nuance: '上から下へ下がる動きから、「勢いが落ち着く・減る」「紙や画面に書き落とす」「気分が沈む」といった感覚を表します。',
+        svg: `
+          <svg viewBox="0 0 120 64" class="h-14 w-28" aria-hidden="true">
+            <line x1="60" y1="12" x2="60" y2="48" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+            <polyline points="47,36 60,50 73,36" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="20" y1="54" x2="100" y2="54" stroke="#111111" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        `,
+      },
+      {
+        particle: 'IN',
+        coreMeaning: '中へ入る・参加する・取り込む',
+        nuance: '枠や空間の「内側へ入る」イメージです。部屋に入る、チームに加わる、新しい習慣や情報を取り込むときに使われます。',
+        svg: `
+          <svg viewBox="0 0 120 64" class="h-14 w-28" aria-hidden="true">
+            <rect x="64" y="14" width="38" height="36" rx="6" fill="#fef08a" stroke="#111111" stroke-width="2.5"/>
+            <line x1="18" y1="32" x2="76" y2="32" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+            <polyline points="63,20 78,32 63,44" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `,
+      },
+      {
+        particle: 'OVER',
+        coreMeaning: '弧を描いて越える・全体を見渡す',
+        nuance: '障害物や期間を「アーチ状に乗り越える」イメージです。問題や病気を乗り越える、何度も見直す・検討する意味になります。',
+        svg: `
+          <svg viewBox="0 0 120 64" class="h-14 w-28" aria-hidden="true">
+            <path d="M 22 46 Q 60 6 98 46" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+            <polyline points="86,44 99,47 97,33" fill="none" stroke="#111111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="52" y="38" width="16" height="12" rx="3" fill="#facc15" stroke="#111111" stroke-width="2"/>
+          </svg>
+        `,
+      },
+    ];
+
+    const PHRASAL_VERBS = [
+      {
+        id: 'pv-pick-up',
+        phrase: 'pick up',
+        particle: 'UP',
+        meaning: '拾い上げる／（言語・コツを）身につける／迎えに行く',
+        imageExplanation: '下に落ちているものを指で「ひょいと上へ持ち上げる」動きから、自然な形で英語表現やスキルを「さっと拾い取る（身につける）」意味に広がります。',
+        exampleEn: 'I picked up a few useful English phrases while traveling.',
+        exampleJa: '旅行中にいくつか便利な英語フレーズを自然と覚えたよ。',
+        level: '初級〜中級',
+      },
+      {
+        id: 'pv-show-up',
+        phrase: 'show up',
+        particle: 'UP',
+        meaning: '現れる／姿を見せる／出席する',
+        imageExplanation: '隠れていた姿が上・表へ「浮かび上がってくる」イメージ。待ち合わせや会議に「顔を出す・やって来る」ときに頻出します。',
+        exampleEn: 'He didn’t show up for the morning meeting.',
+        exampleJa: '彼は朝のミーティングに姿を見せなかった。',
+        level: '中級',
+      },
+      {
+        id: 'pv-figure-out',
+        phrase: 'figure out',
+        particle: 'OUT',
+        meaning: '理解する／解明する／解決策を見つける',
+        imageExplanation: '頭の中で絡まっていたものを「外へ引き出して形にする」イメージ。モヤモヤした謎や課題を解き明かすときに使います。',
+        exampleEn: 'Let me figure out how this new app works.',
+        exampleJa: 'この新しいアプリの使い方を理解させてね。',
+        level: '初級〜中級',
+      },
+      {
+        id: 'pv-run-out-of',
+        phrase: 'run out of',
+        particle: 'OUT',
+        meaning: '〜を使い切る／〜が切れる・なくなる',
+        imageExplanation: '容器や蓄えの中身が「外へ流れ出て空っぽになる」イメージ。時間・電池・コーヒーなどが尽きるときに定番の表現です。',
+        exampleEn: 'We ran out of time before finishing the slides.',
+        exampleJa: 'スライドを終わらせる前に時間がなくなってしまった。',
+        level: '初級〜中級',
+      },
+      {
+        id: 'pv-put-off',
+        phrase: 'put off',
+        particle: 'OFF',
+        meaning: '延期する／先延ばしにする／気乗りがしないさせる',
+        imageExplanation: '予定を今のタイミングから「脇へ離して置く」イメージ。やるべきことを後ろへずらす（延期する）ニュアンスになります。',
+        exampleEn: 'Don’t put off your homework until Sunday night.',
+        exampleJa: '宿題を日曜日の夜まで先延ばしにしないでね。',
+        level: '中級',
+      },
+      {
+        id: 'pv-take-off',
+        phrase: 'take off',
+        particle: 'OFF',
+        meaning: '（服・靴を）脱ぐ／離陸する／急に人気が出る',
+        imageExplanation: '体や地面から「ふっと離れる」コアイメージ。服を体から離せば「脱ぐ」、飛行機が滑走路から離れれば「離陸する」になります。',
+        exampleEn: 'Please take off your shoes at the entrance.',
+        exampleJa: '玄関で靴を脱いでください。',
+        level: '初級',
+      },
+      {
+        id: 'pv-calm-down',
+        phrase: 'calm down',
+        particle: 'DOWN',
+        meaning: '落ち着く／冷静になる／静まる',
+        imageExplanation: '高ぶった気持ちや興奮が「スーッと下へ降りて鎮まる」イメージ。焦っている相手や自分を落ち着かせるときによく使います。',
+        exampleEn: 'Take a deep breath and calm down.',
+        exampleJa: '深呼吸をして落ち着いてね。',
+        level: '初級',
+      },
+      {
+        id: 'pv-jot-down',
+        phrase: 'jot down',
+        particle: 'DOWN',
+        meaning: 'サッとメモする／書き留める',
+        imageExplanation: 'ペン先を紙面へ「下ろして軽く書き留める」イメージ。忘れないように急いでメモを取るときの自然な表現です。',
+        exampleEn: 'Let me jot down your email address quickly.',
+        exampleJa: 'メールアドレスをさっとメモさせてね。',
+        level: '中級',
+      },
+      {
+        id: 'pv-check-in',
+        phrase: 'check in',
+        particle: 'IN',
+        meaning: 'チェックインする／受付を済ませる／近況を伝える',
+        imageExplanation: 'ホテルや空港のシステム・受付の「中へ入る手続きをする」イメージ。近年は同僚や友人に「元気？調子どう？」と連絡する意味でも使われます。',
+        exampleEn: 'Just checking in to see how your week is going.',
+        exampleJa: '今週の調子はどうかなと思ってちょっと連絡してみたよ。',
+        level: '中級',
+      },
+      {
+        id: 'pv-get-over',
+        phrase: 'get over',
+        particle: 'OVER',
+        meaning: '（病気・ショック・失恋などを）乗り越える／克服する',
+        imageExplanation: 'つらい壁や困難を「山を越えるように乗り越えて向こう側へ行く」イメージ。時間が経って立ち直るときにぴったりです。',
+        exampleEn: 'It took her a week to get over the cold.',
+        exampleJa: '彼女が風邪を乗り越えるのに1週間かかった。',
+        level: '中級',
+      },
+    ];
+
+    const STORAGE_KEY = 'phrasal_verbs_image_book_mastered_v1';
+
+    const state = {
+      selectedParticle: 'ALL',
+      searchQuery: '',
+      hideMastered: false,
+      masteredIds: new Set(),
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: false,
+    };
+
+    const dom = {
+      masteredCount: document.getElementById('mastered-count'),
+      totalPvCount: document.getElementById('total-pv-count'),
+      modeStudyBtn: document.getElementById('mode-study-btn'),
+      modeQuizBtn: document.getElementById('mode-quiz-btn'),
+      studyView: document.getElementById('study-view'),
+      quizView: document.getElementById('quiz-view'),
+      coreImageGrid: document.getElementById('core-image-grid'),
+      pvSearchInput: document.getElementById('pv-search-input'),
+      hideMasteredCheckbox: document.getElementById('hide-mastered-checkbox'),
+      activeFilterBar: document.getElementById('active-filter-bar'),
+      activeParticleLabel: document.getElementById('active-particle-label'),
+      activeParticleSummary: document.getElementById('active-particle-summary'),
+      clearParticleBtn: document.getElementById('clear-particle-btn'),
+      pvGrid: document.getElementById('pv-grid'),
+      pvEmptyState: document.getElementById('pv-empty-state'),
+      pvEmptyResetBtn: document.getElementById('pv-empty-reset-btn'),
+      quizIndex: document.getElementById('quiz-index'),
+      quizTotal: document.getElementById('quiz-total'),
+      quizScore: document.getElementById('quiz-score'),
+      quizBody: document.getElementById('quiz-body'),
+      toastContainer: document.getElementById('toast-container'),
+    };
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message) {
+      const el = document.createElement('div');
+      el.className =
+        'pointer-events-auto rounded-xl border-2 border-ink bg-brand-400 px-4 py-2.5 text-xs font-bold text-ink shadow-hard-sm transition-all duration-200 sm:text-sm';
+      el.textContent = message;
+      dom.toastContainer.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 200);
+      }, 2200);
+    }
+
+    function speakEnglish(text) {
+      try {
+        if (!('speechSynthesis' in window)) {
+          showToast('お使いのブラウザは音声読み上げに未対応です');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        showToast('音声再生を開始できませんでした');
+      }
+    }
+
+    function loadMastered() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          state.masteredIds = new Set(arr);
+        }
+      } catch (err) {
+        state.masteredIds = new Set();
+      }
+    }
+
+    function saveMastered() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.masteredIds]));
+      } catch (err) {
+        // 保存不可環境でも動作を継続
+      }
+    }
+
+    function updateProgressHeader() {
+      dom.masteredCount.textContent = String(state.masteredIds.size);
+      dom.totalPvCount.textContent = String(PHRASAL_VERBS.length);
+    }
+
+    function renderCoreImageCards() {
+      dom.coreImageGrid.innerHTML = CORE_PARTICLES.map((item) => {
+        const isSelected = state.selectedParticle === item.particle;
+        const cardStyle = isSelected
+          ? 'border-2 border-ink bg-brand-200 shadow-hard-lg -translate-y-0.5'
+          : 'border-2 border-ink bg-white shadow-hard hover:-translate-y-0.5 hover:bg-brand-50/60';
+
+        return `
+          <button
+            type="button"
+            data-particle="${escapeHtml(item.particle)}"
+            class="core-particle-card flex flex-col justify-between rounded-2xl p-4 text-left transition ${cardStyle}"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="inline-block rounded-lg border-2 border-ink bg-brand-400 px-2.5 py-0.5 font-mono text-base font-extrabold text-ink">
+                  ${escapeHtml(item.particle)}
+                </span>
+                <h3 class="mt-2 text-sm font-extrabold text-ink sm:text-base">
+                  ${escapeHtml(item.coreMeaning)}
+                </h3>
+              </div>
+              <div class="shrink-0 rounded-xl border border-ink bg-white px-2 py-1">
+                ${item.svg}
+              </div>
+            </div>
+            <p class="mt-3 text-xs leading-relaxed text-ink-muted">
+              ${escapeHtml(item.nuance)}
+            </p>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.core-particle-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const clicked = btn.dataset.particle;
+          state.selectedParticle = state.selectedParticle === clicked ? 'ALL' : clicked;
+          renderCoreImageCards();
+          renderPhrasalVerbs();
+        });
+      });
+    }
+
+    function getFilteredPhrasalVerbs() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return PHRASAL_VERBS.filter((pv) => {
+        if (state.selectedParticle !== 'ALL' && pv.particle !== state.selectedParticle) {
+          return false;
+        }
+        if (state.hideMastered && state.masteredIds.has(pv.id)) {
+          return false;
+        }
+        if (!q) return true;
+        const hay = [pv.phrase, pv.particle, pv.meaning, pv.imageExplanation, pv.exampleEn, pv.exampleJa]
+          .join(' ')
+          .toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderPhrasalVerbs() {
+      const filtered = getFilteredPhrasalVerbs();
+
+      if (state.selectedParticle !== 'ALL') {
+        const info = CORE_PARTICLES.find((c) => c.particle === state.selectedParticle);
+        dom.activeFilterBar.classList.remove('hidden');
+        dom.activeFilterBar.classList.add('flex');
+        dom.activeParticleLabel.textContent = state.selectedParticle;
+        dom.activeParticleSummary.textContent = info ? `— ${info.coreMeaning}` : '';
+      } else {
+        dom.activeFilterBar.classList.add('hidden');
+        dom.activeFilterBar.classList.remove('flex');
+      }
+
+      if (filtered.length === 0) {
+        dom.pvGrid.innerHTML = '';
+        dom.pvEmptyState.classList.remove('hidden');
+        return;
+      }
+
+      dom.pvEmptyState.classList.add('hidden');
+      dom.pvGrid.innerHTML = filtered
+        .map((pv) => {
+          const isMastered = state.masteredIds.has(pv.id);
+          return `
+            <article class="flex flex-col justify-between rounded-2xl border-2 border-ink bg-white p-5 shadow-hard transition hover:shadow-hard-lg ${
+              isMastered ? 'bg-brand-50/40' : ''
+            }">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <h3 class="font-mono text-xl font-extrabold text-ink">${escapeHtml(pv.phrase)}</h3>
+                    <span class="rounded-md border border-ink bg-brand-400 px-2 py-0.5 font-mono text-xs font-extrabold text-ink">
+                      ${escapeHtml(pv.particle)}
+                    </span>
+                    <span class="rounded-md border border-ink/25 bg-neutral-100 px-2 py-0.5 text-xs font-semibold text-ink-muted">
+                      ${escapeHtml(pv.level)}
+                    </span>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-speak="${escapeHtml(`${pv.phrase}. ${pv.exampleEn}`)}"
+                    class="speak-btn inline-flex items-center gap-1 rounded-lg border-2 border-ink bg-white px-2.5 py-1 text-xs font-bold text-ink shadow-hard-sm transition hover:bg-brand-200"
+                    title="英語音声を読み上げ"
+                  >
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    </svg>
+                    <span>発音</span>
+                  </button>
+                </div>
+
+                <p class="mt-2 text-sm font-extrabold text-ink">
+                  ${escapeHtml(pv.meaning)}
+                </p>
+
+                <div class="mt-3 rounded-xl border border-ink bg-brand-100/80 p-3 text-xs leading-relaxed text-ink">
+                  <span class="font-extrabold">コアイメージ：</span>${escapeHtml(pv.imageExplanation)}
+                </div>
+
+                <div class="mt-3 rounded-xl border border-ink/20 bg-neutral-50 p-3 text-xs">
+                  <p class="font-semibold text-ink">${escapeHtml(pv.exampleEn)}</p>
+                  <p class="mt-1 text-ink-muted">${escapeHtml(pv.exampleJa)}</p>
+                </div>
+              </div>
+
+              <div class="mt-4 flex items-center justify-between border-t-2 border-ink/10 pt-3">
+                <span class="text-xs font-bold ${isMastered ? 'text-ink' : 'text-ink-muted'}">
+                  ${isMastered ? '✓ 習得済みリストに登録中' : 'まだ復習中'}
+                </span>
+                <button
+                  type="button"
+                  data-master-id="${escapeHtml(pv.id)}"
+                  class="master-toggle-btn rounded-xl border-2 border-ink px-3.5 py-1.5 text-xs font-bold shadow-hard-sm transition ${
+                    isMastered
+                      ? 'bg-ink text-brand-300 hover:bg-neutral-800'
+                      : 'bg-brand-400 text-ink hover:bg-brand-500'
+                  }"
+                >
+                  ${isMastered ? '習得を解除' : '習得済みにする'}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      document.querySelectorAll('.speak-btn').forEach((btn) => {
+        btn.addEventListener('click', () => speakEnglish(btn.dataset.speak));
+      });
+
+      document.querySelectorAll('.master-toggle-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.masterId;
+          if (state.masteredIds.has(id)) {
+            state.masteredIds.delete(id);
+            showToast('習得済みから外しました');
+          } else {
+            state.masteredIds.add(id);
+            showToast('習得済みに登録しました！');
+          }
+          saveMastered();
+          updateProgressHeader();
+          renderPhrasalVerbs();
+        });
+      });
+    }
+
+    function getQuizQuestions() {
+      return [
+        {
+          prompt: '新しい街で、スペイン語の挨拶を「自然と身につけた（拾い上げた）」と言いたいとき：',
+          sentence: 'I ____ ____ a few Spanish greetings while I was there.',
+          answer: 'picked up',
+          options: ['picked up', 'put off', 'ran out of', 'got over'],
+          hint: '下から上へひょいと持ち上げる「UP」＋ pick のイメージです。',
+        },
+        {
+          prompt: '締め切りが迫っているのに、レポートを「先延ばしにする（延期する）」と言いたいとき：',
+          sentence: 'Try not to ____ ____ writing the report until tomorrow.',
+          answer: 'put off',
+          options: ['show up', 'put off', 'check in', 'jot down'],
+          hint: '予定を今のタイミングから脇へ離す「OFF」のイメージです。',
+        },
+        {
+          prompt: '複雑な仕組みや原因を「理解する・突き止める」と言いたいとき：',
+          sentence: 'It took us an hour to ____ ____ why the Wi-Fi stopped.',
+          answer: 'figure out',
+          options: ['figure out', 'calm down', 'take off', 'get over'],
+          hint: '頭の中で絡まったものを外へ引き出して形にする「OUT」のイメージです。',
+        },
+        {
+          prompt: 'つらい経験や風邪を「乗り越える」と言いたいとき：',
+          sentence: 'She finally ____ ____ the jet lag after two days.',
+          answer: 'got over',
+          options: ['ran out of', 'jotted down', 'got over', 'showed up'],
+          hint: '障害をアーチ状に乗り越えて向こう側へ行く「OVER」のイメージです。',
+        },
+        {
+          prompt: 'コーヒー豆や時間が「切れてしまう・使い果たす」と言いたいとき：',
+          sentence: 'We ____ ____ ____ coffee this morning.',
+          answer: 'ran out of',
+          options: ['ran out of', 'picked up', 'calmed down', 'checked in'],
+          hint: '中から外へ流れ出てなくなってしまう「OUT」のイメージです。',
+        },
+      ];
+    }
+
+    function renderQuiz() {
+      const questions = getQuizQuestions();
+      dom.quizTotal.textContent = String(questions.length);
+      dom.quizScore.textContent = String(state.quizScore);
+
+      if (state.quizIndex >= questions.length) {
+        dom.quizIndex.textContent = String(questions.length);
+        dom.quizBody.innerHTML = `
+          <div class="rounded-2xl border-2 border-ink bg-brand-100 p-6 text-center">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-ink">QUIZ COMPLETE</p>
+            <h3 class="mt-2 text-2xl font-extrabold text-ink">
+              スコア: ${state.quizScore} / ${questions.length} 問正解！
+            </h3>
+            <p class="mt-2 text-sm text-ink-muted">
+              前置詞・副詞のコアイメージを意識すると、初見の句動詞でも意味の方向性がつかみやすくなります。
+            </p>
+            <button
+              type="button"
+              id="restart-quiz-btn"
+              class="mt-5 rounded-xl border-2 border-ink bg-brand-400 px-5 py-2.5 text-sm font-bold text-ink shadow-hard-sm hover:bg-brand-500"
+            >
+              もう一度チャレンジする
+            </button>
+          </div>
+        `;
+        document.getElementById('restart-quiz-btn')?.addEventListener('click', () => {
+          state.quizIndex = 0;
+          state.quizScore = 0;
+          state.quizAnswered = false;
+          renderQuiz();
+        });
+        return;
+      }
+
+      const q = questions[state.quizIndex];
+      dom.quizIndex.textContent = String(state.quizIndex + 1);
+      state.quizAnswered = false;
+
+      dom.quizBody.innerHTML = `
+        <p class="text-sm font-bold text-ink">${escapeHtml(q.prompt)}</p>
+        <div class="rounded-xl border-2 border-ink bg-brand-50 p-4 font-mono text-base font-bold text-ink sm:text-lg">
+          ${escapeHtml(q.sentence)}
+        </div>
+        <p class="text-xs font-semibold text-ink-muted">💡 ${escapeHtml(q.hint)}</p>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          ${q.options
+            .map(
+              (opt) => `
+              <button
+                type="button"
+                data-option="${escapeHtml(opt)}"
+                class="quiz-option-btn rounded-xl border-2 border-ink bg-white px-4 py-3 text-left font-mono text-sm font-extrabold text-ink shadow-hard-sm transition hover:bg-brand-200"
+              >
+                ${escapeHtml(opt)}
+              </button>
+            `
+            )
+            .join('')}
+        </div>
+
+        <div id="quiz-feedback" class="hidden rounded-xl border-2 border-ink p-4 text-sm"></div>
+        <div class="flex justify-end">
+          <button
+            type="button"
+            id="next-quiz-btn"
+            class="hidden rounded-xl border-2 border-ink bg-brand-400 px-5 py-2.5 text-sm font-bold text-ink shadow-hard-sm hover:bg-brand-500"
+          >
+            ${state.quizIndex + 1 === questions.length ? '結果を見る' : '次の問題へ'}
+          </button>
+        </div>
+      `;
+
+      const feedbackEl = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('next-quiz-btn');
+
+      document.querySelectorAll('.quiz-option-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.quizAnswered) return;
+          state.quizAnswered = true;
+          const chosen = btn.dataset.option;
+          const isCorrect = chosen === q.answer;
+          if (isCorrect) {
+            state.quizScore += 1;
+            dom.quizScore.textContent = String(state.quizScore);
+          }
+
+          document.querySelectorAll('.quiz-option-btn').forEach((optBtn) => {
+            optBtn.disabled = true;
+            if (optBtn.dataset.option === q.answer) {
+              optBtn.className =
+                'quiz-option-btn rounded-xl border-2 border-ink bg-brand-400 px-4 py-3 text-left font-mono text-sm font-extrabold text-ink shadow-hard-sm';
+            } else if (optBtn.dataset.option === chosen) {
+              optBtn.className =
+                'quiz-option-btn rounded-xl border-2 border-ink bg-rose-100 px-4 py-3 text-left font-mono text-sm font-bold text-rose-900 opacity-90';
+            } else {
+              optBtn.classList.add('opacity-60');
+            }
+          });
+
+          feedbackEl.classList.remove('hidden');
+          feedbackEl.className = isCorrect
+            ? 'rounded-xl border-2 border-ink bg-brand-100 p-4 text-sm font-bold text-ink'
+            : 'rounded-xl border-2 border-ink bg-rose-50 p-4 text-sm font-bold text-ink';
+          feedbackEl.innerHTML = `
+            <p>${isCorrect ? '○ 正解です！' : `× 正解は「${escapeHtml(q.answer)}」です。`}</p>
+            <p class="mt-1 text-xs font-medium text-ink-muted">${escapeHtml(q.hint)}</p>
+          `;
+
+          nextBtn.classList.remove('hidden');
+        });
+      });
+
+      nextBtn.addEventListener('click', () => {
+        state.quizIndex += 1;
+        renderQuiz();
+      });
+    }
+
+    function switchMainMode(mode) {
+      const isStudy = mode === 'study';
+      dom.studyView.classList.toggle('hidden', !isStudy);
+      dom.quizView.classList.toggle('hidden', isStudy);
+
+      dom.modeStudyBtn.className = isStudy
+        ? 'rounded-xl border-2 border-ink bg-brand-400 px-4 py-2 text-xs font-bold text-ink shadow-hard-sm transition hover:bg-brand-500 sm:text-sm'
+        : 'rounded-xl border-2 border-ink bg-white px-4 py-2 text-xs font-bold text-ink shadow-hard-sm transition hover:bg-brand-50 sm:text-sm';
+
+      dom.modeQuizBtn.className = !isStudy
+        ? 'rounded-xl border-2 border-ink bg-brand-400 px-4 py-2 text-xs font-bold text-ink shadow-hard-sm transition hover:bg-brand-500 sm:text-sm'
+        : 'rounded-xl border-2 border-ink bg-white px-4 py-2 text-xs font-bold text-ink shadow-hard-sm transition hover:bg-brand-50 sm:text-sm';
+
+      if (!isStudy) {
+        renderQuiz();
+      }
+    }
+
+    function bindEvents() {
+      dom.modeStudyBtn.addEventListener('click', () => switchMainMode('study'));
+      dom.modeQuizBtn.addEventListener('click', () => switchMainMode('quiz'));
+
+      dom.pvSearchInput.addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderPhrasalVerbs();
+      });
+
+      dom.hideMasteredCheckbox.addEventListener('change', (e) => {
+        state.hideMastered = e.target.checked;
+        renderPhrasalVerbs();
+      });
+
+      const resetAll = () => {
+        state.selectedParticle = 'ALL';
+        state.searchQuery = '';
+        state.hideMastered = false;
+        dom.pvSearchInput.value = '';
+        dom.hideMasteredCheckbox.checked = false;
+        renderCoreImageCards();
+        renderPhrasalVerbs();
+      };
+
+      dom.clearParticleBtn.addEventListener('click', resetAll);
+      dom.pvEmptyResetBtn.addEventListener('click', resetAll);
+    }
+
+    function init() {
+      loadMastered();
+      updateProgressHeader();
+      renderCoreImageCards();
+      renderPhrasalVerbs();
+      bindEvents();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
